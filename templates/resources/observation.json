@@ -1,0 +1,71 @@
+{
+  "resourceType": "Observation",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "{{category_code}}",
+          "display": "{{category_display}}"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "{{loinc_code}}",
+        "display": "{{loinc_display}}"
+      }
+    ],
+    "text": "{{code_text}}"
+  },
+  "subject": {
+    "reference": "Patient/{{patient_id}}"
+  },
+  "encounter": {
+    "reference": "Encounter/{{encounter_id}}"
+  },
+  "effectiveDateTime": "{{effective_date_time}}",
+  "issued": "{{issued}}",
+  "performer": [
+    {
+      "reference": "Practitioner/{{practitioner_id}}"
+    }
+  ],
+  "valueQuantity": {
+    "value": {{value}},
+    "unit": "{{unit}}",
+    "system": "http://unitsofmeasure.org",
+    "code": "{{ucum_code}}"
+  },
+  "interpretation": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+          "code": "{{interpretation_code}}",
+          "display": "{{interpretation_display}}"
+        }
+      ]
+    }
+  ],
+  "referenceRange": [
+    {
+      "low": {
+        "value": {{range_low}},
+        "unit": "{{unit}}",
+        "system": "http://unitsofmeasure.org",
+        "code": "{{ucum_code}}"
+      },
+      "high": {
+        "value": {{range_high}},
+        "unit": "{{unit}}",
+        "system": "http://unitsofmeasure.org",
+        "code": "{{ucum_code}}"
+      }
+    }
+  ]
+}

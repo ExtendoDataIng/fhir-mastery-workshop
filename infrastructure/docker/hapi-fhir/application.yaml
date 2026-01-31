@@ -1,0 +1,80 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/hapi
+    username: hapi
+    password: hapi123
+    driverClassName: org.postgresql.Driver
+    
+  jpa:
+    properties:
+      hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgres94Dialect
+      hibernate.format_sql: false
+      hibernate.show_sql: false
+      hibernate.jdbc.batch_size: 20
+      hibernate.cache.use_query_cache: false
+      hibernate.cache.use_second_level_cache: false
+      hibernate.cache.use_structured_entries: false
+      hibernate.cache.use_minimal_puts: false
+      hibernate.search.enabled: false
+
+hapi:
+  fhir:
+    fhir_version: R4
+    server_address: http://localhost:8080/fhir
+    
+    allow_cascading_deletes: true
+    allow_contains_searches: true
+    allow_external_references: true
+    allow_multiple_delete: true
+    allow_override_default_search_params: true
+    allow_placeholder_references: true
+    
+    auto_create_placeholder_reference_targets: false
+    
+    cors:
+      allowed_origin:
+        - "*"
+      allow_credentials: true
+    
+    default_encoding: JSON
+    default_pretty_print: true
+    default_page_size: 20
+    max_page_size: 200
+    
+    enable_index_missing_fields: false
+    enable_index_of_type: true
+    enable_index_contained_resource: false
+    
+    enforce_referential_integrity_on_delete: false
+    enforce_referential_integrity_on_write: false
+    
+    narrative_enabled: true
+    
+    reuse_cached_search_results_millis: 60000
+    retain_cached_searches_mins: 60
+    
+    tester:
+      home:
+        name: FHIR Workshop - Hospital Server
+        server_address: http://localhost:8080/fhir
+        refuse_to_fetch_third_party_urls: false
+        fhir_version: R4
+    
+    validation:
+      requests_enabled: true
+      responses_enabled: false
+    
+    openapi_enabled: true
+    
+    subscription:
+      resthook_enabled: false
+      email_enabled: false
+      websocket_enabled: false
+    
+    bulk_export_enabled: true
+    expunge_enabled: true
+    
+    client_id_strategy: ALPHANUMERIC
+    
+    partitioning:
+      enabled: false

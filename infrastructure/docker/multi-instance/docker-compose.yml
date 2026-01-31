@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  hapi-hospital:
+    image: hapiproject/hapi:v6.10.5
+    container_name: hapi-hospital
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-hospital:5432/hapi
+      SPRING_DATASOURCE_USERNAME: hapi
+      SPRING_DATASOURCE_PASSWORD: hapi123
+      HAPI_FHIR_SERVER_NAME: Hospital General - FHIR Server
+      HAPI_FHIR_FHIR_VERSION: R4
+      HAPI_FHIR_VALIDATION_REQUESTS_ENABLED: true
+      HAPI_FHIR_ALLOW_MULTIPLE_DELETE: true
+      HAPI_FHIR_CORS_ALLOWED_ORIGIN: "*"
+      HAPI_FHIR_TESTER_HOME_SERVER_ADDRESS: http://localhost:8080/fhir
+    depends_on:
+      - postgres-hospital
+    networks:
+      - fhir-multi
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/fhir/metadata"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  postgres-hospital:
+    image: postgres:15-alpine
+    container_name: postgres-hospital
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: hapi
+      POSTGRES_PASSWORD: hapi123
+    volumes:
+      - postgres-hospital-data:/var/lib/postgresql/data
+    networks:
+      - fhir-multi
+
+  hapi-clinic:
+    image: hapiproject/hapi:v6.10.5
+    container_name: hapi-clinic
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-clinic:5432/hapi
+      SPRING_DATASOURCE_USERNAME: hapi
+      SPRING_DATASOURCE_PASSWORD: hapi123
+      HAPI_FHIR_SERVER_NAME: Clínica Ambulatoria - FHIR Server
+      HAPI_FHIR_FHIR_VERSION: R4
+      HAPI_FHIR_VALIDATION_REQUESTS_ENABLED: true
+      HAPI_FHIR_ALLOW_MULTIPLE_DELETE: true
+      HAPI_FHIR_CORS_ALLOWED_ORIGIN: "*"
+      HAPI_FHIR_TESTER_HOME_SERVER_ADDRESS: http://localhost:8081/fhir
+    depends_on:
+      - postgres-clinic
+    networks:
+      - fhir-multi
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/fhir/metadata"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  postgres-clinic:
+    image: postgres:15-alpine
+    container_name: postgres-clinic
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: hapi
+      POSTGRES_PASSWORD: hapi123
+    volumes:
+      - postgres-clinic-data:/var/lib/postgresql/data
+    networks:
+      - fhir-multi
+
+  hapi-lab:
+    image: hapiproject/hapi:v6.10.5
+    container_name: hapi-lab
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-lab:5432/hapi
+      SPRING_DATASOURCE_USERNAME: hapi
+      SPRING_DATASOURCE_PASSWORD: hapi123
+      HAPI_FHIR_SERVER_NAME: Laboratorio Clínico - FHIR Server
+      HAPI_FHIR_FHIR_VERSION: R4
+      HAPI_FHIR_VALIDATION_REQUESTS_ENABLED: true
+      HAPI_FHIR_ALLOW_MULTIPLE_DELETE: true
+      HAPI_FHIR_CORS_ALLOWED_ORIGIN: "*"
+      HAPI_FHIR_TESTER_HOME_SERVER_ADDRESS: http://localhost:8082/fhir
+    depends_on:
+      - postgres-lab
+    networks:
+      - fhir-multi
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/fhir/metadata"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  postgres-lab:
+    image: postgres:15-alpine
+    container_name: postgres-lab
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: hapi
+      POSTGRES_PASSWORD: hapi123
+    volumes:
+      - postgres-lab-data:/var/lib/postgresql/data
+    networks:
+      - fhir-multi
+
+volumes:
+  postgres-hospital-data:
+  postgres-clinic-data:
+  postgres-lab-data:
+
+networks:
+  fhir-multi:
+    driver: bridge

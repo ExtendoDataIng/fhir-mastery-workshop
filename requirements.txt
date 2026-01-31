@@ -1,0 +1,63 @@
+# FHIR Core Libraries
+fhir.resources==7.1.0              # FHIR R4 resource models
+fhirclient==4.1.0                  # FHIR client utilities
+
+# HTTP Clients
+requests==2.31.0                   # HTTP requests
+httpx==0.25.2                      # Async HTTP client
+
+# Data Validation
+pydantic==2.5.3                    # Data validation
+pydantic-settings==2.1.0           # Settings management
+
+# API Framework
+fastapi==0.109.0                   # REST API framework
+uvicorn[standard]==0.25.0          # ASGI server
+python-multipart==0.0.6            # Form data parsing
+
+# Google Cloud
+google-cloud-healthcare==1.11.0    # GCP Healthcare API
+google-auth==2.26.2                # GCP authentication
+google-auth-httplib2==0.2.0        # Auth transport
+
+# CLI Tools
+click==8.1.7                       # CLI framework
+rich==13.7.0                       # Rich terminal output
+tabulate==0.9.0                    # Table formatting
+prompt-toolkit==3.0.43             # Interactive prompts
+
+# Data Processing
+pandas==2.1.4                      # Data manipulation
+openpyxl==3.1.2                    # Excel support
+python-dateutil==2.8.2             # Date utilities
+
+# Configuration
+python-dotenv==1.0.0               # Environment variables
+pyyaml==6.0.1                      # YAML parsing
+
+# Security
+cryptography==41.0.7               # Cryptographic recipes
+PyJWT==2.8.0                       # JWT handling
+oauthlib==3.2.2                    # OAuth library
+requests-oauthlib==1.3.1           # OAuth for requests
+
+# Testing
+pytest==7.4.3                      # Testing framework
+pytest-asyncio==0.21.1             # Async testing
+pytest-cov==4.1.0                  # Coverage plugin
+faker==22.0.0                      # Fake data generation
+freezegun==1.4.0                   # Time mocking
+
+# Development Tools
+black==23.12.1                     # Code formatter
+flake8==7.0.0                      # Linter
+mypy==1.8.0                        # Type checker
+pre-commit==3.6.0                  # Git hooks
+
+# Documentation
+mkdocs==1.5.3                      # Documentation generator
+mkdocs-material==9.5.3             # Material theme
+
+# Utilities
+jsonschema==4.20.0                 # JSON schema validation
+jinja2==3.1.3                      # Template engine
