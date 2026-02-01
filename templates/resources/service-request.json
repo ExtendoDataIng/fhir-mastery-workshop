@@ -1,0 +1,192 @@
+{
+  "resourceType": "ServiceRequest",
+  "id": "{{SERVICE_REQUEST_ID}}",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/StructureDefinition/ServiceRequest"],
+    "lastUpdated": "{{TIMESTAMP}}"
+  },
+  "// comment": "Recurso ServiceRequest: Representa una solicitud de servicio (análisis de laboratorio, imagenología, procedimiento, etc.).",
+  "identifier": [
+    {
+      "use": "official",
+      "system": "{{HOSPITAL_SYSTEM_URL}}/service-request",
+      "value": "{{REQUEST_NUMBER}}"
+    }
+  ],
+  "instantiatesCanonical": [
+    "{{PROTOCOL_URL}}"
+  ],
+  "basedOn": [
+    {
+      "reference": "CarePlan/{{CARE_PLAN_ID}}"
+    }
+  ],
+  "replaces": [
+    {
+      "reference": "ServiceRequest/{{PREVIOUS_REQUEST_ID}}"
+    }
+  ],
+  "requisition": {
+    "system": "{{HOSPITAL_SYSTEM_URL}}/requisition",
+    "value": "{{REQUISITION_NUMBER}}"
+  },
+  "status": "active",
+  "intent": "order",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "{{CATEGORY_CODE}}",
+          "display": "{{CATEGORY_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "priority": "routine",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "{{LOINC_CODE}}",
+        "display": "{{SERVICE_NAME}}"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "{{SNOMED_CODE}}",
+        "display": "{{SERVICE_DISPLAY}}"
+      }
+    ],
+    "text": "{{SERVICE_TEXT}}"
+  },
+  "orderDetail": [
+    {
+      "parameterFocus": {
+        "text": "{{PARAMETER_FOCUS}}"
+      },
+      "parameter": [
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "{{DETAIL_CODE}}",
+                "display": "{{DETAIL_DISPLAY}}"
+              }
+            ]
+          },
+          "valueCodeableConcept": {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "{{DETAIL_VALUE_CODE}}",
+                "display": "{{DETAIL_VALUE_DISPLAY}}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "subject": {
+    "reference": "Patient/{{PATIENT_ID}}",
+    "display": "{{PATIENT_NAME}}"
+  },
+  "encounter": {
+    "reference": "Encounter/{{ENCOUNTER_ID}}"
+  },
+  "occurrenceDateTime": "{{OCCURRENCE_DATE_TIME}}",
+  "asNeeded": false,
+  "authoredOn": "{{AUTHORED_DATE}}",
+  "requester": {
+    "reference": "Practitioner/{{PRACTITIONER_ID}}",
+    "display": "{{PRACTITIONER_NAME}}"
+  },
+  "performerType": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "{{PERFORMER_TYPE_CODE}}",
+        "display": "{{PERFORMER_TYPE_DISPLAY}}"
+      }
+    ]
+  },
+  "performer": [
+    {
+      "reference": "Organization/{{PERFORMER_ORG_ID}}",
+      "display": "{{PERFORMER_ORG_NAME}}"
+    }
+  ],
+  "locationCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "{{LOCATION_CODE}}",
+          "display": "{{LOCATION_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "locationReference": [
+    {
+      "reference": "Location/{{LOCATION_ID}}",
+      "display": "{{LOCATION_NAME}}"
+    }
+  ],
+  "reasonCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "{{REASON_CODE}}",
+          "display": "{{REASON_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "reasonReference": [
+    {
+      "reference": "Condition/{{CONDITION_ID}}",
+      "display": "{{CONDITION_DISPLAY}}"
+    }
+  ],
+  "insurance": [
+    {
+      "reference": "Coverage/{{COVERAGE_ID}}"
+    }
+  ],
+  "supportingInfo": [
+    {
+      "reference": "Observation/{{OBSERVATION_ID}}"
+    }
+  ],
+  "specimen": [
+    {
+      "reference": "Specimen/{{SPECIMEN_ID}}",
+      "display": "{{SPECIMEN_TYPE}}"
+    }
+  ],
+  "bodySite": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "{{BODY_SITE_CODE}}",
+          "display": "{{BODY_SITE_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "note": [
+    {
+      "author": {
+        "reference": "Practitioner/{{PRACTITIONER_ID}}",
+        "display": "{{PRACTITIONER_NAME}}"
+      },
+      "time": "{{NOTE_TIME}}",
+      "text": "{{CLINICAL_NOTES}}"
+    }
+  ],
+  "patientInstruction": "{{PATIENT_INSTRUCTIONS}}"
+}

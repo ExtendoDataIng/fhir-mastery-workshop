@@ -1,0 +1,179 @@
+{
+  "resourceType": "Encounter",
+  "id": "{{ENCOUNTER_ID}}",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/StructureDefinition/Encounter"],
+    "lastUpdated": "{{TIMESTAMP}}"
+  },
+  "// comment": "Recurso Encounter: Representa un encuentro clínico entre un paciente y un proveedor de salud. Incluye citas, consultas, hospitalizaciones.",
+  "identifier": [
+    {
+      "use": "official",
+      "system": "{{HOSPITAL_SYSTEM_URL}}/encounter",
+      "value": "{{ENCOUNTER_NUMBER}}"
+    }
+  ],
+  "status": "finished",
+  "statusHistory": [
+    {
+      "status": "arrived",
+      "period": {
+        "start": "{{ARRIVAL_TIME}}"
+      }
+    },
+    {
+      "status": "in-progress",
+      "period": {
+        "start": "{{START_TIME}}"
+      }
+    },
+    {
+      "status": "finished",
+      "period": {
+        "start": "{{END_TIME}}"
+      }
+    }
+  ],
+  "class": {
+    "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "code": "{{CLASS_CODE}}",
+    "display": "{{CLASS_DISPLAY}}"
+  },
+  "type": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "{{SNOMED_CODE}}",
+          "display": "{{ENCOUNTER_TYPE}}"
+        }
+      ]
+    }
+  ],
+  "serviceType": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/service-type",
+        "code": "{{SERVICE_TYPE_CODE}}",
+        "display": "{{SERVICE_TYPE_DISPLAY}}"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/{{PATIENT_ID}}",
+    "display": "{{PATIENT_NAME}}"
+  },
+  "participant": [
+    {
+      "type": [
+        {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+              "code": "PPRF",
+              "display": "Primary Performer"
+            }
+          ]
+        }
+      ],
+      "individual": {
+        "reference": "Practitioner/{{PRACTITIONER_ID}}",
+        "display": "{{PRACTITIONER_NAME}}"
+      }
+    }
+  ],
+  "period": {
+    "start": "{{START_TIME}}",
+    "end": "{{END_TIME}}"
+  },
+  "length": {
+    "value": {{DURATION_MINUTES}},
+    "unit": "min",
+    "system": "http://unitsofmeasure.org",
+    "code": "min"
+  },
+  "reason": [
+    {
+      "use": "chief complaint",
+      "value": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "{{REASON_CODE}}",
+            "display": "{{REASON_DISPLAY}}"
+          }
+        ]
+      }
+    }
+  ],
+  "diagnosis": [
+    {
+      "condition": {
+        "reference": "Condition/{{CONDITION_ID}}",
+        "display": "{{CONDITION_DISPLAY}}"
+      },
+      "use": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+            "code": "{{DIAGNOSIS_ROLE}}",
+            "display": "{{DIAGNOSIS_ROLE_DISPLAY}}"
+          }
+        ]
+      },
+      "rank": 1
+    }
+  ],
+  "account": [
+    {
+      "reference": "Account/{{ACCOUNT_ID}}"
+    }
+  ],
+  "hospitalization": {
+    "preAdmissionIdentifier": {
+      "system": "{{HOSPITAL_SYSTEM_URL}}/pre-admission",
+      "value": "{{PRE_ADMISSION_ID}}"
+    },
+    "origin": {
+      "reference": "Location/{{ORIGIN_LOCATION_ID}}"
+    },
+    "admitSource": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+          "code": "{{ADMIT_SOURCE_CODE}}",
+          "display": "{{ADMIT_SOURCE_DISPLAY}}"
+        }
+      ]
+    },
+    "destination": {
+      "reference": "Location/{{DESTINATION_LOCATION_ID}}"
+    },
+    "dischargeDisposition": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+          "code": "{{DISCHARGE_DISPOSITION_CODE}}",
+          "display": "{{DISCHARGE_DISPOSITION_DISPLAY}}"
+        }
+      ]
+    }
+  },
+  "location": [
+    {
+      "location": {
+        "reference": "Location/{{LOCATION_ID}}",
+        "display": "{{LOCATION_NAME}}"
+      },
+      "status": "completed",
+      "period": {
+        "start": "{{START_TIME}}",
+        "end": "{{END_TIME}}"
+      }
+    }
+  ],
+  "serviceProvider": {
+    "reference": "Organization/{{ORG_ID}}",
+    "display": "{{ORG_NAME}}"
+  }
+}

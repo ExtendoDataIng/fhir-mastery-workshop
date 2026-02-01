@@ -1,0 +1,145 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "{{MEDICATION_REQUEST_ID}}",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/StructureDefinition/MedicationRequest"],
+    "lastUpdated": "{{TIMESTAMP}}"
+  },
+  "// comment": "Recurso MedicationRequest: Representa una prescripción de medicamento. Incluye dosis, frecuencia y duración del tratamiento.",
+  "identifier": [
+    {
+      "use": "official",
+      "system": "{{HOSPITAL_SYSTEM_URL}}/medication-request",
+      "value": "{{PRESCRIPTION_NUMBER}}"
+    }
+  ],
+  "status": "active",
+  "statusReason": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-status-reason",
+        "code": "{{STATUS_REASON_CODE}}",
+        "display": "{{STATUS_REASON_DISPLAY}}"
+      }
+    ]
+  },
+  "intent": "order",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+          "code": "{{CATEGORY_CODE}}",
+          "display": "{{CATEGORY_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "priority": "routine",
+  "medication": {
+    "reference": "Medication/{{MEDICATION_ID}}",
+    "display": "{{MEDICATION_NAME}}"
+  },
+  "subject": {
+    "reference": "Patient/{{PATIENT_ID}}",
+    "display": "{{PATIENT_NAME}}"
+  },
+  "encounter": {
+    "reference": "Encounter/{{ENCOUNTER_ID}}"
+  },
+  "authoredOn": "{{AUTHORED_DATE}}",
+  "requester": {
+    "reference": "Practitioner/{{PRACTITIONER_ID}}",
+    "display": "{{PRACTITIONER_NAME}}"
+  },
+  "reasonCode": [
+    {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "{{REASON_CODE}}",
+          "display": "{{REASON_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "reasonReference": [
+    {
+      "reference": "Condition/{{CONDITION_ID}}",
+      "display": "{{CONDITION_DISPLAY}}"
+    }
+  ],
+  "note": [
+    {
+      "author": {
+        "reference": "Practitioner/{{PRACTITIONER_ID}}",
+        "display": "{{PRACTITIONER_NAME}}"
+      },
+      "time": "{{NOTE_TIME}}",
+      "text": "{{PRESCRIBER_NOTES}}"
+    }
+  ],
+  "dosageInstruction": [
+    {
+      "sequence": 1,
+      "text": "{{DOSAGE_TEXT}}",
+      "timing": {
+        "repeat": {
+          "frequency": {{FREQUENCY}},
+          "period": {{PERIOD}},
+          "periodUnit": "{{PERIOD_UNIT}}"
+        }
+      },
+      "route": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "{{ROUTE_CODE}}",
+            "display": "{{ROUTE_DISPLAY}}"
+          }
+        ]
+      },
+      "doseAndRate": [
+        {
+          "doseQuantity": {
+            "value": {{DOSE_VALUE}},
+            "unit": "{{DOSE_UNIT}}",
+            "system": "http://unitsofmeasure.org",
+            "code": "{{DOSE_CODE}}"
+          }
+        }
+      ]
+    }
+  ],
+  "dispenseRequest": {
+    "numberOfRepeatsAllowed": {{REPEATS_ALLOWED}},
+    "quantity": {
+      "value": {{QUANTITY}},
+      "unit": "{{QUANTITY_UNIT}}",
+      "system": "http://unitsofmeasure.org",
+      "code": "{{QUANTITY_CODE}}"
+    },
+    "expectedSupplyDuration": {
+      "value": {{SUPPLY_DURATION}},
+      "unit": "days",
+      "system": "http://unitsofmeasure.org",
+      "code": "d"
+    },
+    "validityPeriod": {
+      "start": "{{VALIDITY_START}}",
+      "end": "{{VALIDITY_END}}"
+    }
+  },
+  "substitution": {
+    "allowed": true,
+    "reason": {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-SubstanceAdminSubstitution",
+          "code": "{{SUBSTITUTION_REASON_CODE}}",
+          "display": "{{SUBSTITUTION_REASON_DISPLAY}}"
+        }
+      ]
+    }
+  }
+}

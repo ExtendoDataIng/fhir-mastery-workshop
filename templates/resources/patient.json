@@ -1,51 +1,67 @@
 {
   "resourceType": "Patient",
+  "id": "{{PATIENT_ID}}",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/StructureDefinition/Patient"],
+    "lastUpdated": "{{TIMESTAMP}}"
+  },
+  "// comment": "Recurso Patient: Representa a un paciente o sujeto de atención. Contiene información demográfica, contacto e identificadores.",
   "identifier": [
     {
-      "system": "{{identifier_system}}",
-      "value": "{{identifier_value}}"
+      "use": "official",
+      "type": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+            "code": "MR",
+            "display": "Medical Record Number"
+          }
+        ]
+      },
+      "system": "{{HOSPITAL_SYSTEM_URL}}/patient",
+      "value": "{{PATIENT_MRN}}"
     }
   ],
   "active": true,
   "name": [
     {
       "use": "official",
-      "family": "{{family_name}}",
-      "given": ["{{given_name}}"]
+      "family": "{{LAST_NAME}}",
+      "given": ["{{FIRST_NAME}}"]
     }
   ],
   "telecom": [
     {
       "system": "phone",
-      "value": "{{phone}}",
+      "value": "{{PHONE_NUMBER}}",
       "use": "mobile"
     },
     {
       "system": "email",
-      "value": "{{email}}",
+      "value": "{{EMAIL_ADDRESS}}",
       "use": "home"
     }
   ],
-  "gender": "{{gender}}",
-  "birthDate": "{{birth_date}}",
+  "gender": "{{GENDER}}",
+  "birthDate": "{{BIRTH_DATE}}",
   "address": [
     {
       "use": "home",
       "type": "both",
-      "text": "{{address_text}}",
-      "line": ["{{address_line}}"],
-      "city": "{{city}}",
-      "state": "{{state}}",
-      "postalCode": "{{postal_code}}",
-      "country": "{{country}}"
+      "text": "{{FULL_ADDRESS}}",
+      "line": ["{{STREET_ADDRESS}}"],
+      "city": "{{CITY}}",
+      "state": "{{STATE}}",
+      "postalCode": "{{ZIP_CODE}}",
+      "country": "{{COUNTRY}}"
     }
   ],
   "maritalStatus": {
     "coding": [
       {
         "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
-        "code": "{{marital_status_code}}",
-        "display": "{{marital_status_display}}"
+        "code": "{{MARITAL_STATUS_CODE}}",
+        "display": "{{MARITAL_STATUS_DISPLAY}}"
       }
     ]
   },
@@ -56,21 +72,47 @@
           "coding": [
             {
               "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
-              "code": "{{contact_relationship_code}}"
+              "code": "{{RELATIONSHIP_CODE}}",
+              "display": "{{RELATIONSHIP_DISPLAY}}"
             }
           ]
         }
       ],
       "name": {
-        "family": "{{contact_family}}",
-        "given": ["{{contact_given}}"]
+        "use": "official",
+        "family": "{{CONTACT_LAST_NAME}}",
+        "given": ["{{CONTACT_FIRST_NAME}}"]
       },
       "telecom": [
         {
           "system": "phone",
-          "value": "{{contact_phone}}"
+          "value": "{{CONTACT_PHONE}}"
         }
       ]
     }
-  ]
+  ],
+  "communication": [
+    {
+      "language": {
+        "coding": [
+          {
+            "system": "urn:ietf:bcp:47",
+            "code": "{{LANGUAGE_CODE}}",
+            "display": "{{LANGUAGE_DISPLAY}}"
+          }
+        ]
+      },
+      "preferred": true
+    }
+  ],
+  "generalPractitioner": [
+    {
+      "reference": "Practitioner/{{PRACTITIONER_ID}}",
+      "display": "{{PRACTITIONER_NAME}}"
+    }
+  ],
+  "managingOrganization": {
+    "reference": "Organization/{{ORG_ID}}",
+    "display": "{{ORG_NAME}}"
+  }
 }

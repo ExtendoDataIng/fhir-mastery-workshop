@@ -1,0 +1,135 @@
+{
+  "resourceType": "Condition",
+  "id": "{{CONDITION_ID}}",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/StructureDefinition/Condition"],
+    "lastUpdated": "{{TIMESTAMP}}"
+  },
+  "// comment": "Recurso Condition: Representa un diagnóstico, problema de salud o condición clínica del paciente.",
+  "identifier": [
+    {
+      "use": "official",
+      "system": "{{HOSPITAL_SYSTEM_URL}}/condition",
+      "value": "{{CONDITION_NUMBER}}"
+    }
+  ],
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        "code": "{{CLINICAL_STATUS_CODE}}",
+        "display": "{{CLINICAL_STATUS_DISPLAY}}"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+        "code": "{{VERIFICATION_STATUS_CODE}}",
+        "display": "{{VERIFICATION_STATUS_DISPLAY}}"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+          "code": "{{CATEGORY_CODE}}",
+          "display": "{{CATEGORY_DISPLAY}}"
+        }
+      ]
+    }
+  ],
+  "severity": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "{{SEVERITY_CODE}}",
+        "display": "{{SEVERITY_DISPLAY}}"
+      }
+    ]
+  },
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "{{SNOMED_CODE}}",
+        "display": "{{CONDITION_DISPLAY}}"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "{{ICD10_CODE}}",
+        "display": "{{ICD10_DISPLAY}}"
+      }
+    ],
+    "text": "{{CONDITION_TEXT}}"
+  },
+  "subject": {
+    "reference": "Patient/{{PATIENT_ID}}",
+    "display": "{{PATIENT_NAME}}"
+  },
+  "encounter": {
+    "reference": "Encounter/{{ENCOUNTER_ID}}"
+  },
+  "onsetDateTime": "{{ONSET_DATE_TIME}}",
+  "abatementDateTime": "{{ABATEMENT_DATE_TIME}}",
+  "recordedDate": "{{RECORDED_DATE}}",
+  "recorder": {
+    "reference": "Practitioner/{{PRACTITIONER_ID}}",
+    "display": "{{PRACTITIONER_NAME}}"
+  },
+  "asserter": {
+    "reference": "Patient/{{PATIENT_ID}}",
+    "display": "{{PATIENT_NAME}}"
+  },
+  "stage": [
+    {
+      "summary": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "{{STAGE_CODE}}",
+            "display": "{{STAGE_DISPLAY}}"
+          }
+        ]
+      },
+      "assessment": [
+        {
+          "reference": "ClinicalImpression/{{CLINICAL_IMPRESSION_ID}}"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "code": [
+        {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "{{EVIDENCE_CODE}}",
+              "display": "{{EVIDENCE_DISPLAY}}"
+            }
+          ]
+        }
+      ],
+      "detail": [
+        {
+          "reference": "Observation/{{OBSERVATION_ID}}"
+        }
+      ]
+    }
+  ],
+  "note": [
+    {
+      "author": {
+        "reference": "Practitioner/{{PRACTITIONER_ID}}",
+        "display": "{{PRACTITIONER_NAME}}"
+      },
+      "time": "{{NOTE_TIME}}",
+      "text": "{{CLINICAL_NOTES}}"
+    }
+  ]
+}

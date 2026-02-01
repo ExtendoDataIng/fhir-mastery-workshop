@@ -1,13 +1,19 @@
 {
   "resourceType": "Observation",
+  "id": "{{OBSERVATION_ID}}",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/StructureDefinition/Observation"],
+    "lastUpdated": "{{TIMESTAMP}}"
+  },
+  "// comment": "Recurso Observation: Mediciones y observaciones clínicas. Incluye resultados de laboratorio, signos vitales, etc.",
   "status": "final",
   "category": [
     {
       "coding": [
         {
           "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-          "code": "{{category_code}}",
-          "display": "{{category_display}}"
+          "code": "{{CATEGORY_CODE}}",
+          "display": "{{CATEGORY_DISPLAY}}"
         }
       ]
     }
@@ -16,38 +22,40 @@
     "coding": [
       {
         "system": "http://loinc.org",
-        "code": "{{loinc_code}}",
-        "display": "{{loinc_display}}"
+        "code": "{{LOINC_CODE}}",
+        "display": "{{LOINC_DISPLAY}}"
       }
     ],
-    "text": "{{code_text}}"
+    "text": "{{CODE_TEXT}}"
   },
   "subject": {
-    "reference": "Patient/{{patient_id}}"
+    "reference": "Patient/{{PATIENT_ID}}",
+    "display": "{{PATIENT_NAME}}"
   },
   "encounter": {
-    "reference": "Encounter/{{encounter_id}}"
+    "reference": "Encounter/{{ENCOUNTER_ID}}"
   },
-  "effectiveDateTime": "{{effective_date_time}}",
-  "issued": "{{issued}}",
+  "effectiveDateTime": "{{EFFECTIVE_DATE_TIME}}",
+  "issued": "{{ISSUED_TIMESTAMP}}",
   "performer": [
     {
-      "reference": "Practitioner/{{practitioner_id}}"
+      "reference": "Practitioner/{{PRACTITIONER_ID}}",
+      "display": "{{PRACTITIONER_NAME}}"
     }
   ],
   "valueQuantity": {
-    "value": {{value}},
-    "unit": "{{unit}}",
+    "value": {{VALUE}},
+    "unit": "{{UNIT}}",
     "system": "http://unitsofmeasure.org",
-    "code": "{{ucum_code}}"
+    "code": "{{UCUM_CODE}}"
   },
   "interpretation": [
     {
       "coding": [
         {
           "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
-          "code": "{{interpretation_code}}",
-          "display": "{{interpretation_display}}"
+          "code": "{{INTERPRETATION_CODE}}",
+          "display": "{{INTERPRETATION_DISPLAY}}"
         }
       ]
     }
@@ -55,16 +63,16 @@
   "referenceRange": [
     {
       "low": {
-        "value": {{range_low}},
-        "unit": "{{unit}}",
+        "value": {{RANGE_LOW}},
+        "unit": "{{UNIT}}",
         "system": "http://unitsofmeasure.org",
-        "code": "{{ucum_code}}"
+        "code": "{{UCUM_CODE}}"
       },
       "high": {
-        "value": {{range_high}},
-        "unit": "{{unit}}",
+        "value": {{RANGE_HIGH}},
+        "unit": "{{UNIT}}",
         "system": "http://unitsofmeasure.org",
-        "code": "{{ucum_code}}"
+        "code": "{{UCUM_CODE}}"
       }
     }
   ]
