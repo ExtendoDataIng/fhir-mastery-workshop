@@ -21,6 +21,108 @@ Este curso está diseñado para ingenieros con experiencia en Cloud, HTTP y Pyth
 
 ---
 
+## 👥 Público Objetivo
+
+### ¿Para quién es este curso?
+
+Este workshop está diseñado para:
+
+- **Ingenieros de software** que necesitan implementar interoperabilidad en salud
+- **Arquitectos de soluciones** diseñando sistemas de salud modernos
+- **Desarrolladores backend/fullstack** trabajando en healthtech
+- **Ingenieros DevOps/Cloud** desplegando infraestructura FHIR
+- **Technical leads** evaluando FHIR para sus organizaciones
+
+### Perfiles Ideales
+
+| Perfil | Experiencia Requerida | Beneficio del Curso |
+|--------|----------------------|---------------------|
+| **Backend Developer** | Python, REST APIs, bases de datos | Implementar APIs FHIR conformes |
+| **Cloud Engineer** | GCP/AWS, Docker, infraestructura | Desplegar y operar servidores FHIR |
+| **Integration Engineer** | ETL, pipelines de datos, APIs | Integrar sistemas legacy con FHIR |
+| **Fullstack Developer** | Frontend + backend, APIs | Construir aplicaciones clínicas completas |
+| **Solutions Architect** | Diseño de sistemas, arquitectura | Diseñar arquitecturas de interoperabilidad |
+
+### Prerrequisitos Técnicos
+
+**Obligatorios:**
+- Programación en Python (nivel intermedio)
+- Experiencia con HTTP y APIs REST
+- Conocimiento de JSON
+- Familiaridad con línea de comandos
+
+**Recomendados:**
+- Docker y contenedores
+- Git para control de versiones
+- Cloud computing (GCP, AWS, o Azure)
+- Bases de datos relacionales
+
+**NO necesitas:**
+- Experiencia previa con FHIR o HL7
+- Conocimientos clínicos profundos
+- Experiencia con sistemas EHR
+
+---
+
+## 🎓 Certificación HL7 FHIR
+
+### Preparación para Certificación Oficial
+
+Este workshop te prepara para el **HL7 FHIR Foundational Implementer Exam**, la certificación oficial de HL7 International que valida tus conocimientos en FHIR.
+
+#### Cobertura del Examen
+
+| Competencia del Examen | Cobertura en Workshop | Módulo(s) |
+|------------------------|----------------------|-----------|
+| Fundamentos de interoperabilidad (10-15%) | ✅ Completo | Módulo 1 |
+| Conceptos básicos FHIR (20-25%) | ✅ Completo | Módulos 2, 8 |
+| Recursos y tipos de datos (20-25%) | ✅ Completo | Módulo 3 |
+| REST API y búsquedas (15-20%) | ✅ Completo | Módulo 4 |
+| Bundles y transacciones (10-15%) | ✅ Completo | Módulo 5 |
+| Conformance e IGs (10-15%) | ✅ Completo | Módulos 6, 8 |
+
+**Preparación estimada**: Si completas el workshop + track de certificación, estarás preparado en ~30-35 horas totales.
+
+#### Track de Certificación Incluido
+
+El workshop incluye un **track adicional de certificación** con:
+
+- **[Módulo 8: Conformance e Implementation Guides](docs/certification/08-conformance-ig.md)** (2h)
+  - CapabilityStatement en profundidad
+  - StructureDefinition: cómo leer perfiles
+  - Implementation Guides (US Core, IPA)
+  - Validación contra perfiles
+
+- **[Banco de 75 Preguntas de Práctica](docs/certification/practice-questions.md)**
+  - Organizadas por competencia del examen
+  - Formato similar al examen real
+  - Respuestas con explicaciones detalladas
+
+- **[Guía de Preparación para el Examen](docs/certification/exam-prep.md)**
+  - Formato del examen y requisitos técnicos
+  - Estrategias de estudio efectivas
+  - Gestión del tiempo durante el examen
+  - Errores comunes a evitar
+
+- **[Checklist de Estudio](docs/certification/study-checklist.md)**
+  - Autoevaluación por competencia
+  - Plan de estudio de 8-12 horas
+  - Mapeo a módulos del workshop
+
+#### Información del Examen
+
+- **Nombre**: HL7 FHIR Foundational Implementer
+- **Formato**: 60 preguntas de opción múltiple
+- **Duración**: 90 minutos
+- **Modalidad**: Online proctored (supervisado remotamente)
+- **Puntuación mínima**: 70% (42/60 correctas)
+- **Costo**: $395 USD ($295 para miembros HL7)
+- **Vigencia**: 3 años
+
+**Más información**: [Track de Certificación Completo](docs/certification/README.md)
+
+---
+
 ## 🎯 Objetivos de Aprendizaje
 
 Al finalizar este curso, podrás:

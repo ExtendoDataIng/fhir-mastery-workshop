@@ -71,11 +71,74 @@ Patient.gender (S)          = Debe ser soportado
 Patient.birthDate (S)       = Debe ser soportado
 ```
 
-**Implicaciones:**
+**Implicaciones Generales:**
 - ✅ Debe ser capaz de almacenar el elemento
 - ✅ Debe ser capaz de recuperar el elemento
 - ✅ Debe ser capaz de procesar el elemento
 - ❌ No necesariamente obligatorio (puede estar vacío)
+
+#### Perspectiva del Remitente vs Receptor
+
+Must Support tiene **significados diferentes** según el rol:
+
+**Para el Remitente (Sender):**
+- Si el elemento está disponible en el sistema, **DEBE enviarlo**
+- Si el elemento no está disponible, puede omitirse
+- Responsabilidad: Enviar datos completos cuando existan
+
+**Para el Receptor (Receiver):**
+- **DEBE ser capaz de procesar** el elemento cuando se reciba
+- **DEBE almacenar** el elemento de forma persistente
+- **DEBE recuperar** el elemento en búsquedas posteriores
+- Responsabilidad: Implementar soporte completo para el elemento
+
+#### Tabla de Decisión: Si un Elemento es Must Support
+
+| Escenario | Remitente | Receptor | Ejemplo |
+|-----------|-----------|----------|---------|
+| Elemento disponible en origen | ✅ DEBE enviar | ✅ DEBE procesar | Paciente con género registrado |
+| Elemento no disponible | ✅ Puede omitir | ✅ DEBE aceptar ausencia | Paciente sin género conocido |
+| Búsqueda por elemento | N/A | ✅ DEBE soportar | Buscar pacientes por gender |
+| Validación de perfil | ✅ Cumple si envía | ✅ Cumple si procesa | Validar contra US Core Patient |
+| Elemento vacío/nulo | ✅ Puede omitir | ✅ DEBE manejar | Valor null en JSON |
+
+#### Ejemplo: Lectura de Must Support en un Perfil
+
+Cuando lees un perfil FHIR (ej: US Core Patient), verás:
+
+```json
+{
+  "element": [
+    {
+      "id": "Patient.identifier",
+      "path": "Patient.identifier",
+      "mustSupport": true,
+      "cardinality": "0..*",
+      "definition": "An identifier for this patient"
+    },
+    {
+      "id": "Patient.name",
+      "path": "Patient.name",
+      "mustSupport": true,
+      "cardinality": "1..*",
+      "definition": "A name associated with the patient"
+    },
+    {
+      "id": "Patient.birthDate",
+      "path": "Patient.birthDate",
+      "mustSupport": true,
+      "cardinality": "0..1",
+      "definition": "The date of birth for the patient"
+    }
+  ]
+}
+```
+
+**Interpretación:**
+- `mustSupport: true` = Elemento marcado con (S)
+- `cardinality: 0..*` = Opcional, pero si existe debe ser soportado
+- `cardinality: 1..*` = Obligatorio y debe ser soportado
+- Todos estos elementos requieren implementación completa en sistemas conformes
 
 ### Tabla de Cardinality en Patient
 
@@ -1035,6 +1098,194 @@ Antes de pasar al siguiente módulo, asegúrate de que puedas:
 - [LOINC Database](https://loinc.org/)
 - [SNOMED CT Browser](https://browser.ihtsdotools.org/)
 - [UCUM Specification](http://unitsofmeasure.org/)
+
+---
+
+## ✅ Verifica tu Comprensión
+
+Responde las siguientes preguntas para evaluar tu dominio de los conceptos del módulo:
+
+<details>
+<summary><strong>Pregunta 1: Extensiones Personalizadas</strong></summary>
+
+**¿Cuál es la diferencia principal entre una extensión FHIR y un elemento estándar del recurso?**
+
+A) Las extensiones son más rápidas de procesar  
+B) Las extensiones permiten agregar datos personalizados sin modificar el recurso base  
+C) Las extensiones solo se usan en sistemas de EHR  
+D) Las extensiones no requieren un URL único  
+
+<details>
+<summary>Ver respuesta</summary>
+
+**Respuesta correcta: B**
+
+Las extensiones FHIR permiten agregar elementos personalizados a cualquier recurso sin modificar su estructura base. Cada extensión requiere un URL único (`url`) que la identifica y puede contener diferentes tipos de valores (`valueCodeableConcept`, `valueString`, `valueQuantity`, etc.).
+
+**Explicación:**
+- A) Incorrecto - La velocidad no es la razón principal
+- B) ✅ Correcto - Este es el propósito fundamental de las extensiones
+- C) Incorrecto - Las extensiones se usan en cualquier contexto FHIR
+- D) Incorrecto - Cada extensión DEBE tener un URL único
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 2: CodeableConcept vs Coding</strong></summary>
+
+**¿En cuál de estos casos deberías usar CodeableConcept en lugar de Coding?**
+
+A) Cuando necesitas un único código de un sistema de terminología  
+B) Cuando necesitas representar un concepto clínico con múltiples códigos equivalentes  
+C) Cuando estás creando un parámetro de búsqueda  
+D) Cuando el valor es obligatorio  
+
+<details>
+<summary>Ver respuesta</summary>
+
+**Respuesta correcta: B**
+
+`CodeableConcept` se usa cuando necesitas múltiples códigos equivalentes de diferentes sistemas de terminología. Por ejemplo, una hipertensión puede codificarse con SNOMED CT (59621000) e ICD-10 (I10) simultáneamente.
+
+**Explicación:**
+- A) Incorrecto - Eso es para `Coding`
+- B) ✅ Correcto - `CodeableConcept` permite múltiples códigos
+- C) Incorrecto - Los parámetros de búsqueda usan `Coding`
+- D) Incorrecto - La obligatoriedad no determina el tipo
+
+**Ejemplo:**
+```json
+{
+  "code": {
+    "coding": [
+      {"system": "http://snomed.info/sct", "code": "59621000"},
+      {"system": "http://hl7.org/fhir/sid/icd-10-cm", "code": "I10"}
+    ],
+    "text": "Hipertensión esencial"
+  }
+}
+```
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 3: Must Support - Perspectiva del Receptor</strong></summary>
+
+**Un sistema receptor recibe un recurso Patient con un elemento marcado como Must Support. ¿Cuál es la responsabilidad del receptor?**
+
+A) Rechazar el recurso si el elemento está vacío  
+B) Almacenar el elemento de forma persistente y permitir búsquedas por él  
+C) Enviar el elemento en todas las respuestas, incluso si está vacío  
+D) Ignorar el elemento si no es obligatorio (cardinality 0..*)  
+
+<details>
+<summary>Ver respuesta</summary>
+
+**Respuesta correcta: B**
+
+Para un elemento Must Support, el receptor DEBE:
+- ✅ Almacenar el elemento de forma persistente
+- ✅ Procesar el elemento cuando se reciba
+- ✅ Permitir búsquedas y recuperación del elemento
+- ✅ Aceptar la ausencia del elemento (si cardinality es 0..*)
+
+**Explicación:**
+- A) Incorrecto - Must Support no significa obligatorio
+- B) ✅ Correcto - El receptor debe implementar soporte completo
+- C) Incorrecto - Solo envía si está disponible
+- D) Incorrecto - Debe soportarlo incluso si es opcional
+
+**Diferencia clave:**
+- **Remitente:** Si el dato existe, DEBE enviarlo
+- **Receptor:** DEBE ser capaz de procesarlo y almacenarlo
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 4: Selección de Terminología Correcta</strong></summary>
+
+**¿Cuál es la terminología correcta para codificar el resultado de una prueba de hemoglobina en una Observation?**
+
+A) SNOMED CT (http://snomed.info/sct)  
+B) LOINC (http://loinc.org)  
+C) ICD-10 (http://hl7.org/fhir/sid/icd-10-cm)  
+D) RxNorm (http://www.nlm.nih.gov/research/umls/rxnorm)  
+
+<details>
+<summary>Ver respuesta</summary>
+
+**Respuesta correcta: B**
+
+LOINC es la terminología estándar para identificar pruebas de laboratorio y observaciones. El código LOINC para hemoglobina es **2823-3**.
+
+**Explicación:**
+- A) Incorrecto - SNOMED CT se usa para diagnósticos y procedimientos
+- B) ✅ Correcto - LOINC es para pruebas de laboratorio
+- C) Incorrecto - ICD-10 es para diagnósticos en facturación
+- D) Incorrecto - RxNorm es para medicamentos
+
+**Ejemplo correcto:**
+```json
+{
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "2823-3",
+        "display": "Hemoglobin [Mass/volume] in Blood"
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 5: Cardinality y Must Support Combinados</strong></summary>
+
+**Un elemento tiene cardinality 0..1 y mustSupport true. ¿Cuál es la interpretación correcta?**
+
+A) El elemento es obligatorio y debe enviarse siempre  
+B) El elemento es opcional, pero si existe debe ser soportado por el receptor  
+C) El elemento puede ignorarse completamente  
+D) El elemento debe enviarse solo si el remitente lo considera importante  
+
+<details>
+<summary>Ver respuesta</summary>
+
+**Respuesta correcta: B**
+
+Cuando un elemento tiene `cardinality 0..1` y `mustSupport true`:
+- **Cardinality 0..1** = Opcional (puede estar presente o ausente)
+- **Must Support** = Si está presente, DEBE ser soportado
+
+**Explicación:**
+- A) Incorrecto - Cardinality 0..1 significa opcional
+- B) ✅ Correcto - Combina opcionalidad con soporte obligatorio
+- C) Incorrecto - Debe ser soportado si está presente
+- D) Incorrecto - Must Support es un requisito técnico, no una decisión subjetiva
+
+**Implicaciones prácticas:**
+- Remitente: Si el dato existe, DEBE enviarlo
+- Receptor: DEBE aceptar y procesar el elemento cuando se reciba
+- Receptor: DEBE aceptar la ausencia del elemento
+
+**Ejemplo:** `Patient.birthDate` (0..1, S)
+- Paciente sin fecha de nacimiento conocida → Receptor acepta ausencia
+- Paciente con fecha de nacimiento → Receptor DEBE almacenarla y permitir búsquedas
+
+</details>
+
+</details>
 
 ---
 

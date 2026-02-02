@@ -1352,6 +1352,137 @@ Antes de pasar al siguiente módulo, asegúrate de que puedas:
 
 ---
 
+## ✔️ Verifica tu Comprensión
+
+Antes de continuar, verifica que has entendido los conceptos clave del módulo. Haz clic en cada pregunta para ver la respuesta.
+
+<details>
+<summary><strong>1. ¿Cuáles son los 4 niveles de interoperabilidad y qué diferencia hay entre ellos?</strong></summary>
+
+**Respuesta**: Los 4 niveles de interoperabilidad son:
+
+1. **Técnica**: ¿Pueden los sistemas conectarse? Se refiere a la infraestructura de red y protocolos de comunicación (HTTP, HTTPS, SFTP).
+
+2. **Sintáctica**: ¿Entienden el formato de los datos? Implica que ambos sistemas comprendan la estructura de datos estandarizada (JSON, XML, HL7).
+
+3. **Semántica**: ¿Entienden el significado de los datos? Requiere terminologías estándar compartidas (LOINC, SNOMED CT, ICD-10) para que ambos sistemas interpreten los mismos conceptos clínicos.
+
+4. **Organizacional**: ¿Pueden colaborar en procesos de negocio? Incluye políticas, procedimientos, acuerdos de privacidad, seguridad y gobernanza de datos.
+
+La diferencia clave es que cada nivel construye sobre el anterior: sin conectividad técnica no hay intercambio; sin formato sintáctico común no se entienden los datos; sin semántica no se comprende el significado; sin alineación organizacional no hay colaboración real.
+
+</details>
+
+<details>
+<summary><strong>2. ¿Cuáles son las principales ventajas y desventajas de HL7 v2 comparado con FHIR?</strong></summary>
+
+**Respuesta**: 
+
+**HL7 v2 - Ventajas:**
+- Ampliamente implementado en sistemas legacy
+- Probado en producción durante décadas
+- Muchas herramientas y experiencia disponibles
+
+**HL7 v2 - Desventajas:**
+- Difícil de parsear (formato delimitado por tuberías)
+- Poco flexible para nuevos requisitos
+- No es REST, requiere integraciones complejas
+- Difícil de extender sin romper compatibilidad
+
+**FHIR - Ventajas:**
+- Moderno y flexible
+- Basado en REST API (estándar web)
+- Formato JSON/XML legible
+- Comunidad activa y en crecimiento
+- Mejor para interoperabilidad semántica
+
+**FHIR - Desventajas:**
+- Aún en adopción, no tan implementado como HL7 v2
+- Curva de aprendizaje más pronunciada
+- Requiere infraestructura moderna
+
+**Conclusión**: Ambos coexisten. HL7 v2 para sistemas legacy, FHIR para nuevas integraciones.
+
+</details>
+
+<details>
+<summary><strong>3. Identifica los 5 actores principales del ecosistema de salud y su rol en la interoperabilidad.</strong></summary>
+
+**Respuesta**: Los 5 actores principales son:
+
+1. **Proveedores de Salud** (Hospitales, Clínicas, Centros Especializados)
+   - Rol: Generan y consumen datos clínicos
+   - Sistemas: EHR/EMR complejos
+   - Necesidad: Acceso a historial completo del paciente
+
+2. **Aseguradoras (Payers)**
+   - Rol: Gestionan cobertura, autorizaciones y reclamaciones
+   - Sistemas: Plataformas de gestión de costos
+   - Necesidad: Datos de proveedores para auditoría y análisis
+
+3. **Servicios Auxiliares** (Laboratorios, Radiología, Farmacias)
+   - Rol: Proporcionan servicios especializados
+   - Sistemas: LIMS, PACS, sistemas de farmacia
+   - Necesidad: Órdenes de servicios y comunicación de resultados
+
+4. **Pacientes**
+   - Rol: Participan activamente en su cuidado
+   - Sistemas: Portales de paciente
+   - Necesidad: Acceso a su información de salud y control de privacidad
+
+5. **Reguladores** (Ministerios de Salud, Autoridades de Privacidad)
+   - Rol: Establecen estándares y requisitos
+   - Sistemas: Marcos regulatorios (GDPR, HIPAA, etc.)
+   - Necesidad: Cumplimiento normativo y protección de datos
+
+La interoperabilidad requiere que todos estos actores se comuniquen de manera coordinada.
+
+</details>
+
+<details>
+<summary><strong>4. En el escenario de Juan García, ¿cuáles son los 3 recursos FHIR más críticos y por qué?</strong></summary>
+
+**Respuesta**: Los 3 recursos más críticos son:
+
+1. **Patient** (Paciente)
+   - **Por qué**: Es la entidad central. Todos los demás recursos hacen referencia a él. Sin una identificación correcta del paciente, toda la información es inútil.
+   - **Datos clave**: Identificadores únicos (MRN), nombre, fecha de nacimiento, género.
+
+2. **Encounter** (Encuentro Clínico)
+   - **Por qué**: Agrupa todas las actividades de una consulta. Conecta al paciente con el médico, la clínica y todos los eventos clínicos.
+   - **Datos clave**: Tipo (ambulatory, inpatient), fecha/hora, participantes, diagnósticos.
+
+3. **Observation** (Observación)
+   - **Por qué**: Captura los datos clínicos reales (signos vitales, resultados de laboratorio). Sin observaciones, no hay información clínica.
+   - **Datos clave**: Código (LOINC), valor, unidad, rango de referencia, interpretación.
+
+**Conexión**: Patient → Encounter → Observation. Esta cadena es fundamental para cualquier flujo clínico.
+
+</details>
+
+<details>
+<summary><strong>5. ¿Por qué es importante usar terminologías estándar como LOINC y SNOMED CT en lugar de códigos propios?</strong></summary>
+
+**Respuesta**: Las terminologías estándar son críticas por varias razones:
+
+1. **Interoperabilidad Semántica**: Permiten que diferentes sistemas entiendan que "Hemoglobina" en un sistema es lo mismo que "Hemoglobin" en otro. Sin esto, los datos no son semánticamente interoperables.
+
+2. **Comparabilidad de Datos**: Facilitan análisis y comparación de datos entre instituciones. Por ejemplo, LOINC permite comparar resultados de hemoglobina de diferentes laboratorios.
+
+3. **Investigación y Análisis**: Los datos codificados con terminologías estándar pueden agregarse para investigación epidemiológica y análisis de calidad.
+
+4. **Cumplimiento Regulatorio**: Muchas regulaciones (HIPAA, GDPR) requieren que los datos clínicos se codifiquen con estándares reconocidos.
+
+5. **Reducción de Errores**: Códigos estándar reducen ambigüedad. "I10" (ICD-10) siempre significa "Essential hypertension", no hay interpretación.
+
+**Ejemplo**: Si cada hospital usa sus propios códigos para "presión arterial", es imposible comparar datos entre hospitales. Con LOINC (código 85354-9), todos entienden exactamente qué se mide.
+
+**Conclusión**: Las terminologías estándar son el puente entre interoperabilidad técnica y semántica.
+
+</details>
+
+---
+
 ## 🔗 Recursos Adicionales
 
 - [FHIR Official Specification](https://www.hl7.org/fhir/)

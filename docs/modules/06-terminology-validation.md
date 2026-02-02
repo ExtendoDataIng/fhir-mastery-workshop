@@ -105,9 +105,20 @@ ValueSet (Selecciona códigos)
 
 Define cuán estrictamente se debe usar un ValueSet:
 
+### Tabla Comparativa de Binding Strengths
+
+| Aspecto | Required | Extensible | Preferred | Example |
+|---------|----------|-----------|-----------|---------|
+| **Definición** | Código DEBE estar en ValueSet | Código DEBERÍA estar, pero se permiten otros | Código DEBERÍA estar | ValueSet es solo referencia |
+| **Validación** | Falla si código no está en VS | Advierte si código no está en VS | Advierte si código no está en VS | No valida |
+| **Uso de código externo** | ❌ No permitido | ✅ Permitido (con advertencia) | ✅ Permitido | ✅ Permitido |
+| **Severidad de error** | Error | Warning | Information | N/A |
+| **Casos de uso** | Campos críticos | Campos extensibles | Campos recomendados | Campos informativos |
+| **Ejemplo FHIR** | Patient.gender | Observation.category | Condition.code | Condition.code |
+
 ### 1. Required (Requerido)
 
-El código **debe** estar en el ValueSet:
+El código **DEBE** estar en el ValueSet. No se permiten excepciones.
 
 ```json
 {
@@ -124,22 +135,57 @@ El código **debe** estar en el ValueSet:
 - other
 - unknown
 
-**Ejemplo:**
+**Ejemplo válido:**
 ```json
 {
   "gender": "male"  // ✅ Válido
 }
 ```
 
+**Ejemplo inválido:**
 ```json
 {
-  "gender": "unknown-value"  // ❌ Inválido
+  "gender": "unknown-value"  // ❌ Inválido - no está en ValueSet
+}
+```
+
+**¿Qué pasa si usas un código fuera del ValueSet?**
+- ❌ La validación FALLA
+- ❌ El servidor rechaza el recurso
+- ❌ OperationOutcome retorna error con severidad "error"
+- ❌ El recurso NO se guarda
+
+**Ejemplo de OperationOutcome:**
+```json
+{
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "error",
+      "code": "invalid",
+      "details": {
+        "text": "The code 'unknown-value' is not in the required ValueSet"
+      },
+      "expression": ["Patient.gender"]
+    }
+  ]
+}
+```
+
+**US Core Example - Patient.gender:**
+```json
+{
+  "resourceType": "Patient",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"]
+  },
+  "gender": "male"  // ✅ Debe ser: male, female, other, unknown
 }
 ```
 
 ### 2. Extensible (Extensible)
 
-El código **debería** estar en el ValueSet, pero se permiten otros:
+El código **DEBERÍA** estar en el ValueSet, pero se permiten otros códigos si es necesario.
 
 ```json
 {
@@ -150,19 +196,93 @@ El código **debería** estar en el ValueSet, pero se permiten otros:
 }
 ```
 
-**Valores permitidos:**
+**Valores recomendados:**
 - social-history
 - vital-signs
 - imaging
 - laboratory
 - procedure
 - survey
-- vital-signs
-- **+ otros códigos**
+- **+ otros códigos permitidos**
+
+**Ejemplo con código en ValueSet:**
+```json
+{
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "vital-signs"  // ✅ Está en ValueSet
+        }
+      ]
+    }
+  ]
+}
+```
+
+**Ejemplo con código fuera del ValueSet:**
+```json
+{
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://example.com/custom-categories",
+          "code": "custom-observation"  // ✅ Permitido, pero genera advertencia
+        }
+      ]
+    }
+  ]
+}
+```
+
+**¿Qué pasa si usas un código fuera del ValueSet?**
+- ✅ La validación PASA
+- ✅ El servidor acepta el recurso
+- ⚠️ OperationOutcome retorna warning con severidad "warning"
+- ✅ El recurso SE GUARDA (pero con advertencia)
+
+**Ejemplo de OperationOutcome:**
+```json
+{
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "warning",
+      "code": "invalid",
+      "details": {
+        "text": "The code 'custom-observation' is not in the extensible ValueSet"
+      },
+      "expression": ["Observation.category"]
+    }
+  ]
+}
+```
+
+**US Core Example - Observation.category:**
+```json
+{
+  "resourceType": "Observation",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "laboratory"  // ✅ Recomendado, pero otros códigos son permitidos
+        }
+      ]
+    }
+  ]
+}
+```
 
 ### 3. Preferred (Preferido)
 
-El código **debería** estar en el ValueSet:
+El código **DEBERÍA** estar en el ValueSet, pero no se valida estrictamente.
 
 ```json
 {
@@ -173,9 +293,88 @@ El código **debería** estar en el ValueSet:
 }
 ```
 
+**Valores recomendados:**
+- U (unmarried)
+- M (married)
+- W (widowed)
+- D (divorced)
+- L (legally separated)
+- S (never married)
+- T (domestic partner)
+- O (other)
+
+**Ejemplo con código en ValueSet:**
+```json
+{
+  "maritalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+        "code": "M"  // ✅ Está en ValueSet
+      }
+    ]
+  }
+}
+```
+
+**Ejemplo con código fuera del ValueSet:**
+```json
+{
+  "maritalStatus": {
+    "coding": [
+      {
+        "system": "http://example.com/custom-marital",
+        "code": "in-relationship"  // ✅ Permitido, sin advertencia
+      }
+    ]
+  }
+}
+```
+
+**¿Qué pasa si usas un código fuera del ValueSet?**
+- ✅ La validación PASA
+- ✅ El servidor acepta el recurso
+- ℹ️ OperationOutcome retorna información con severidad "information"
+- ✅ El recurso SE GUARDA (sin advertencia)
+
+**Ejemplo de OperationOutcome:**
+```json
+{
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "information",
+      "code": "information",
+      "details": {
+        "text": "The code 'in-relationship' is not in the preferred ValueSet"
+      },
+      "expression": ["Patient.maritalStatus"]
+    }
+  ]
+}
+```
+
+**US Core Example - Patient.maritalStatus:**
+```json
+{
+  "resourceType": "Patient",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"]
+  },
+  "maritalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+        "code": "M"  // ✅ Preferido, pero otros códigos son permitidos
+      }
+    ]
+  }
+}
+```
+
 ### 4. Example (Ejemplo)
 
-El ValueSet es solo un ejemplo:
+El ValueSet es solo una referencia o ejemplo. No se valida.
 
 ```json
 {
@@ -185,6 +384,103 @@ El ValueSet es solo un ejemplo:
   }
 }
 ```
+
+**Valores de ejemplo:**
+- Cualquier código SNOMED CT válido
+- El ValueSet es solo una guía
+
+**Ejemplo con código en ValueSet:**
+```json
+{
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "59621000",
+        "display": "Essential hypertension"  // ✅ Está en ValueSet
+      }
+    ]
+  }
+}
+```
+
+**Ejemplo con código fuera del ValueSet:**
+```json
+{
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "12345678",
+        "display": "Custom condition"  // ✅ Permitido, sin validación
+      }
+    ]
+  }
+}
+```
+
+**¿Qué pasa si usas un código fuera del ValueSet?**
+- ✅ La validación PASA
+- ✅ El servidor acepta el recurso
+- ✅ No hay advertencias ni información
+- ✅ El recurso SE GUARDA (sin comentarios)
+
+**Ejemplo de OperationOutcome:**
+```json
+{
+  "resourceType": "OperationOutcome",
+  "issue": []  // Sin problemas
+}
+```
+
+**US Core Example - Condition.code:**
+```json
+{
+  "resourceType": "Condition",
+  "meta": {
+    "profile": ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition"]
+  },
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "59621000"  // Ejemplo, pero cualquier código SNOMED es válido
+      }
+    ]
+  }
+}
+```
+
+### Tabla de Decisión: ¿Cuál Binding Strength Usar?
+
+| Pregunta | Respuesta | Binding Strength |
+|----------|-----------|------------------|
+| ¿Es crítico que el código esté en el ValueSet? | Sí, absolutamente | **Required** |
+| ¿Necesitas permitir códigos personalizados en casos especiales? | Sí, pero preferiblemente del ValueSet | **Extensible** |
+| ¿Es una recomendación pero no obligatoria? | Sí, es una guía | **Preferred** |
+| ¿Es solo un ejemplo o referencia? | Sí, sin validación | **Example** |
+
+**Ejemplos de decisión:**
+
+1. **Patient.gender → Required**
+   - Solo 4 valores válidos
+   - Crítico para interoperabilidad
+   - No hay excepciones
+
+2. **Observation.category → Extensible**
+   - Categorías estándar (vital-signs, laboratory, etc.)
+   - Pero sistemas pueden tener categorías personalizadas
+   - Se permite con advertencia
+
+3. **Patient.maritalStatus → Preferred**
+   - Valores estándar recomendados
+   - Pero cada país puede tener variaciones
+   - Se permite sin advertencia
+
+4. **Condition.code → Example**
+   - Cualquier diagnóstico SNOMED CT
+   - El ValueSet es solo una referencia
+   - Sin validación
 
 ---
 
@@ -692,6 +988,206 @@ if outcome.get('resourceType') == 'OperationOutcome':
   "gender": "male"  // ✅ Está en ValueSet required
 }
 ```
+
+---
+
+## 🧠 Verifica tu Comprensión
+
+Responde las siguientes preguntas para verificar tu comprensión de los conceptos clave:
+
+<details>
+<summary><strong>Pregunta 1: Diferencia entre CodeSystem y ValueSet</strong></summary>
+
+**¿Cuál es la diferencia fundamental entre un CodeSystem y un ValueSet?**
+
+A) Un CodeSystem es un conjunto de códigos, mientras que un ValueSet selecciona códigos de uno o más CodeSystems
+
+B) Un ValueSet define códigos, mientras que un CodeSystem los selecciona
+
+C) Son sinónimos, se usan indistintamente
+
+D) Un CodeSystem es para diagnósticos y un ValueSet es para medicamentos
+
+<details>
+<summary>Respuesta correcta</summary>
+
+**A) Un CodeSystem es un conjunto de códigos, mientras que un ValueSet selecciona códigos de uno o más CodeSystems**
+
+**Explicación:**
+- **CodeSystem**: Define un conjunto completo de códigos (ej: LOINC, SNOMED CT, RxNorm)
+- **ValueSet**: Selecciona un subconjunto de códigos de uno o más CodeSystems para un propósito específico
+
+Ejemplo:
+- CodeSystem LOINC contiene miles de códigos de laboratorio
+- ValueSet "Observation-Category" selecciona solo los códigos relevantes para categorizar observaciones
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 2: Binding Strength - Required vs Extensible</strong></summary>
+
+**¿Cuál es la diferencia entre un binding "required" y un binding "extensible"?**
+
+A) Required es más flexible que extensible
+
+B) Required exige que el código esté en el ValueSet, mientras que extensible permite códigos fuera del ValueSet con advertencia
+
+C) Extensible es más restrictivo que required
+
+D) No hay diferencia, son sinónimos
+
+<details>
+<summary>Respuesta correcta</summary>
+
+**B) Required exige que el código esté en el ValueSet, mientras que extensible permite códigos fuera del ValueSet con advertencia**
+
+**Explicación:**
+
+| Aspecto | Required | Extensible |
+|---------|----------|-----------|
+| Código en ValueSet | ✅ Obligatorio | ✅ Recomendado |
+| Código fuera de ValueSet | ❌ Rechazado | ⚠️ Advertencia |
+| Validación | Falla | Pasa con warning |
+| Recurso se guarda | ❌ No | ✅ Sí |
+
+**Ejemplo:**
+- `Patient.gender` es **required**: solo male, female, other, unknown
+- `Observation.category` es **extensible**: vital-signs, laboratory, etc., pero se permiten otros
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 3: Validación y OperationOutcome</strong></summary>
+
+**¿Qué indica un OperationOutcome con severidad "warning" en la validación?**
+
+A) La validación falló completamente
+
+B) El recurso se guardó pero hay problemas que deberías revisar
+
+C) No hay problemas, es solo información
+
+D) El servidor rechazó el recurso
+
+<details>
+<summary>Respuesta correcta</summary>
+
+**B) El recurso se guardó pero hay problemas que deberías revisar**
+
+**Explicación:**
+
+Las severidades de OperationOutcome indican:
+
+| Severidad | Significado | Recurso se guarda |
+|-----------|-----------|------------------|
+| `fatal` | Error fatal | ❌ No |
+| `error` | Error | ❌ No |
+| `warning` | Advertencia | ✅ Sí |
+| `information` | Información | ✅ Sí |
+
+**Ejemplo:**
+```json
+{
+  "severity": "warning",
+  "code": "invalid",
+  "details": {
+    "text": "The code is not in the extensible ValueSet"
+  }
+}
+```
+
+El recurso se guardó, pero deberías revisar por qué usaste un código fuera del ValueSet.
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 4: Binding Strength - Preferred vs Example</strong></summary>
+
+**¿Cuál es la diferencia entre un binding "preferred" y un binding "example"?**
+
+A) Preferred es más restrictivo que example
+
+B) Preferred genera advertencias, example no genera ninguna validación
+
+C) Example es más restrictivo que preferred
+
+D) Son exactamente lo mismo
+
+<details>
+<summary>Respuesta correcta</summary>
+
+**B) Preferred genera advertencias, example no genera ninguna validación**
+
+**Explicación:**
+
+| Aspecto | Preferred | Example |
+|---------|-----------|---------|
+| Validación | Información | Sin validación |
+| Severidad | information | N/A |
+| Recurso se guarda | ✅ Sí | ✅ Sí |
+| Propósito | Recomendación | Referencia |
+
+**Ejemplo:**
+- `Patient.maritalStatus` es **preferred**: se recomienda usar códigos estándar, pero no se valida
+- `Condition.code` es **example**: el ValueSet es solo una referencia, cualquier código SNOMED CT es válido
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Pregunta 5: Validación de Códigos en Python</strong></summary>
+
+**¿Cuál es el propósito de la operación `$validate-code` en FHIR?**
+
+A) Crear nuevos códigos en el servidor
+
+B) Verificar si un código es válido en un CodeSystem o ValueSet específico
+
+C) Eliminar códigos del servidor
+
+D) Traducir códigos entre diferentes CodeSystems
+
+<details>
+<summary>Respuesta correcta</summary>
+
+**B) Verificar si un código es válido en un CodeSystem o ValueSet específico**
+
+**Explicación:**
+
+La operación `$validate-code` permite verificar si un código existe y es válido:
+
+```python
+# Validar código LOINC
+url = "http://fhir-server.example.com/fhir/CodeSystem/loinc/$validate-code"
+params = {
+    "code": "2823-3",
+    "display": "Hemoglobin [Mass/volume] in Blood"
+}
+
+response = requests.get(url, params=params)
+result = response.json()
+
+if result.get('result'):
+    print("✅ Código válido")
+else:
+    print("❌ Código inválido")
+```
+
+**Casos de uso:**
+- Validar códigos antes de crear recursos
+- Verificar si un código está en un ValueSet específico
+- Obtener información sobre un código (display, definición, etc.)
+
+</details>
+
+</details>
 
 ---
 

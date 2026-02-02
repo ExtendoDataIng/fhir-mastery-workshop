@@ -858,6 +858,123 @@ Antes de pasar al siguiente módulo, asegúrate de que puedas:
 
 ---
 
+## ✅ Verifica tu Comprensión
+
+Antes de continuar, verifica que dominas los conceptos clave de este módulo:
+
+<details>
+<summary><strong>Pregunta 1: ¿Cuál es la diferencia principal entre una transacción y un lote?</strong></summary>
+
+**Respuesta:**
+
+Una **transacción** garantiza atomicidad: todas las operaciones se ejecutan o ninguna se ejecuta. Si una operación falla, todas se revierten.
+
+Un **lote** no garantiza atomicidad: cada operación es independiente. Si una falla, las demás continúan ejecutándose.
+
+**Ejemplo:**
+- **Transacción:** Crear Paciente + Encuentro + Observation. Si el Encuentro falla, todo se revierte.
+- **Lote:** Crear 100 Pacientes. Si 1 falla, los otros 99 se crean igualmente.
+
+</details>
+
+<details>
+<summary><strong>Pregunta 2: ¿Qué son las referencias temporales (urn:uuid:) y cuándo se usan?</strong></summary>
+
+**Respuesta:**
+
+Las referencias temporales (`urn:uuid:`) permiten referenciar recursos que se crean en la misma transacción, antes de que reciban un ID permanente del servidor.
+
+**Uso:**
+- Se usan **solo dentro de transacciones** para crear relaciones entre recursos nuevos
+- El servidor reemplaza automáticamente las referencias temporales con IDs reales en la respuesta
+
+**Ejemplo:**
+```json
+{
+  "fullUrl": "urn:uuid:patient-001",
+  "resource": { "resourceType": "Patient", ... },
+  "request": { "method": "POST", "url": "Patient" }
+},
+{
+  "resource": {
+    "resourceType": "Encounter",
+    "subject": { "reference": "urn:uuid:patient-001" }
+  },
+  "request": { "method": "POST", "url": "Encounter" }
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Pregunta 3: ¿Cuáles son los 5 tipos de Bundle y cuál es el propósito de cada uno?</strong></summary>
+
+**Respuesta:**
+
+| Tipo | Propósito |
+|------|----------|
+| **searchset** | Resultado de una búsqueda (GET /Patient?name=García) |
+| **document** | Documento clínico completo (Composition + recursos relacionados) |
+| **message** | Mensaje clínico (MessageHeader + recursos) |
+| **transaction** | Múltiples operaciones atómicas (todo o nada) |
+| **batch** | Múltiples operaciones independientes (parcial) |
+
+**Diferencia clave:** Los primeros tres son **de respuesta** (el servidor los devuelve), mientras que los últimos dos son **de solicitud** (el cliente los envía).
+
+</details>
+
+<details>
+<summary><strong>Pregunta 4: ¿Cómo funcionan las operaciones condicionales en un Bundle?</strong></summary>
+
+**Respuesta:**
+
+Las operaciones condicionales permiten ejecutar acciones basadas en criterios de búsqueda:
+
+- **Conditional Create (POST con query):** Crear si no existe
+  ```json
+  { "method": "POST", "url": "Patient?identifier=http://hospital.example.com/mrn|MRN123456" }
+  ```
+
+- **Conditional Update (PUT con query):** Actualizar si existe
+  ```json
+  { "method": "PUT", "url": "Patient?identifier=http://hospital.example.com/mrn|MRN123456" }
+  ```
+
+- **Conditional Delete (DELETE con query):** Eliminar si existe
+  ```json
+  { "method": "DELETE", "url": "Patient?identifier=http://hospital.example.com/mrn|MRN123456" }
+  ```
+
+El servidor busca el recurso usando la query y ejecuta la operación si encuentra coincidencias.
+
+</details>
+
+<details>
+<summary><strong>Pregunta 5: ¿Cuál es la diferencia entre $validate, $everything y $expand?</strong></summary>
+
+**Respuesta:**
+
+- **$validate:** Valida un recurso sin guardarlo. Devuelve un OperationOutcome con errores/advertencias.
+  ```bash
+  POST /fhir/Patient/$validate
+  ```
+
+- **$everything:** Obtiene un recurso y todos los recursos relacionados (encuentros, observaciones, etc.).
+  ```bash
+  GET /fhir/Patient/patient-001/$everything
+  ```
+
+- **$expand:** Expande un ValueSet para obtener todos los códigos disponibles.
+  ```bash
+  GET /fhir/ValueSet/$expand?url=http://hl7.org/fhir/ValueSet/administrative-gender
+  ```
+
+**Resumen:** $validate = validación, $everything = relaciones, $expand = códigos.
+
+</details>
+
+---
+
 **¡Felicidades! Has completado el Módulo 5 de Bundles, Transacciones y Operaciones.** 🎉
 
 Ahora estás listo para el **Módulo 6: Terminología y Validación**, donde aprenderás a trabajar con sistemas de codificación y validación avanzada.

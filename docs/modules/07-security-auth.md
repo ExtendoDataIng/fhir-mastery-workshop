@@ -800,6 +800,112 @@ logger.info(f"Patient created: {response.json()['id']}")
 
 ---
 
+## 🧠 Verifica tu Comprensión
+
+Prueba tu conocimiento sobre los conceptos clave de seguridad y autenticación en FHIR:
+
+<details>
+<summary><strong>Pregunta 1: Flujo de OAuth 2.0</strong></summary>
+
+**¿Cuál es la diferencia principal entre el flujo de código de autorización (Authorization Code) y el flujo de credenciales de cliente (Client Credentials)?**
+
+**Respuesta:**
+- **Authorization Code**: Se utiliza cuando hay un usuario final involucrado. El usuario inicia sesión y autoriza el acceso. Es ideal para aplicaciones web y móviles que necesitan acceder a datos en nombre del usuario.
+- **Client Credentials**: Se utiliza para comunicación servidor a servidor sin intervención del usuario. La aplicación se autentica directamente con sus propias credenciales. Es ideal para procesos automatizados y acceso de sistema.
+
+**Ejemplo:**
+- Authorization Code: Una aplicación de salud que accede a datos del paciente en su nombre
+- Client Credentials: Un servicio de respaldo que sincroniza datos entre sistemas
+
+</details>
+
+<details>
+<summary><strong>Pregunta 2: SMART Scopes</strong></summary>
+
+**¿Qué significa el scope `patient/Observation.read` y cómo se diferencia de `system/Observation.read`?**
+
+**Respuesta:**
+- **`patient/Observation.read`**: Permite leer observaciones del paciente específico autenticado. El acceso está limitado a los datos del paciente actual.
+- **`system/Observation.read`**: Permite leer todas las observaciones en el sistema sin restricción de paciente. Requiere permisos de nivel de sistema.
+
+**Implicaciones de seguridad:**
+- `patient/*` es más restrictivo y seguro (acceso limitado)
+- `system/*` es más permisivo y requiere mayor confianza en la aplicación
+
+</details>
+
+<details>
+<summary><strong>Pregunta 3: Configuración SMART</strong></summary>
+
+**¿Por qué es importante que un servidor FHIR exponga su configuración SMART en `/.well-known/smart-configuration`?**
+
+**Respuesta:**
+Este endpoint permite que las aplicaciones cliente descubran dinámicamente:
+- Los endpoints de autorización y token del servidor
+- Los scopes soportados
+- Los métodos de autenticación disponibles
+- Las capacidades del servidor (launch-ehr, launch-standalone, etc.)
+
+**Ventajas:**
+- Las aplicaciones no necesitan hardcodear URLs de autorización
+- Facilita la integración con múltiples servidores FHIR
+- Permite que los servidores cambien su configuración sin romper las aplicaciones
+
+</details>
+
+<details>
+<summary><strong>Pregunta 4: AuditEvent y Cumplimiento</strong></summary>
+
+**¿Cuál es el propósito de crear registros AuditEvent y cómo contribuye al cumplimiento de HIPAA?**
+
+**Respuesta:**
+Los AuditEvents registran:
+- **Quién** accedió a los datos (agente/usuario)
+- **Qué** datos fueron accedidos (entidad)
+- **Cuándo** se accedió (timestamp)
+- **Por qué** se accedió (acción)
+- **Resultado** de la acción (éxito/fallo)
+
+**Cumplimiento HIPAA:**
+- Proporciona trazabilidad completa de acceso a datos de salud
+- Permite detectar accesos no autorizados
+- Facilita investigaciones de brechas de seguridad
+- Demuestra cumplimiento de requisitos de auditoría
+
+</details>
+
+<details>
+<summary><strong>Pregunta 5: Mejores Prácticas de Seguridad</strong></summary>
+
+**¿Por qué es crítico usar variables de entorno para credenciales en lugar de hardcodearlas en el código?**
+
+**Respuesta:**
+**Riesgos de hardcodear credenciales:**
+- Las credenciales quedan expuestas en el repositorio de código
+- Cualquiera con acceso al código puede obtener las credenciales
+- Es imposible cambiar credenciales sin modificar el código
+- Las credenciales se incluyen en backups y logs
+
+**Ventajas de variables de entorno:**
+- Las credenciales se mantienen fuera del código fuente
+- Se pueden cambiar sin recompilar la aplicación
+- Diferentes entornos (desarrollo, prueba, producción) pueden tener credenciales diferentes
+- Facilita el cumplimiento de políticas de seguridad
+
+**Ejemplo seguro:**
+```python
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+client_id = os.getenv("OAUTH_CLIENT_ID")
+client_secret = os.getenv("OAUTH_CLIENT_SECRET")
+```
+
+</details>
+
+---
+
 ## ✅ Lista de Verificación de Finalización
 
 Antes de completar el curso, asegúrate de que puedas:

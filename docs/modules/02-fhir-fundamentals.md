@@ -1043,6 +1043,219 @@ patient = Patient(
 
 ---
 
+## 🔄 Versionado de Recursos
+
+### ¿Por qué es importante el versionado?
+
+En sistemas de salud, es crítico rastrear cuándo y cómo cambian los datos. FHIR proporciona mecanismos integrados para versionar recursos, permitiendo:
+
+- **Auditoría**: Saber quién cambió qué y cuándo
+- **Concurrencia**: Evitar conflictos cuando múltiples sistemas actualizan el mismo recurso
+- **Recuperación**: Acceder a versiones anteriores si es necesario
+- **Integridad**: Garantizar que los cambios se apliquen correctamente
+
+### Elementos de Versionado
+
+#### `meta.versionId`
+
+Identificador único de la versión actual del recurso. Cada vez que se actualiza un recurso, el servidor incrementa este valor.
+
+```json
+{
+  "resourceType": "Patient",
+  "id": "patient-001",
+  "meta": {
+    "versionId": "3",
+    "lastUpdated": "2024-01-31T14:30:00Z"
+  },
+  "name": [
+    {
+      "family": "García",
+      "given": ["Juan"]
+    }
+  ]
+}
+```
+
+**Características:**
+- Asignado por el servidor
+- Incrementa con cada actualización
+- Permite rastrear el historial de cambios
+- Puede ser usado para validar que no ha habido cambios entre lecturas
+
+#### `meta.lastUpdated`
+
+Timestamp de cuándo se actualizó por última vez el recurso.
+
+```json
+{
+  "meta": {
+    "versionId": "3",
+    "lastUpdated": "2024-01-31T14:30:00Z"
+  }
+}
+```
+
+**Características:**
+- Formato ISO 8601 con zona horaria
+- Actualizado automáticamente por el servidor
+- Útil para auditoría y sincronización
+
+### Control de Concurrencia con ETags
+
+FHIR usa ETags (HTTP headers) para implementar **optimistic locking**, evitando conflictos cuando múltiples clientes actualizan el mismo recurso.
+
+#### Flujo de Actualización Segura
+
+**1. Leer el recurso:**
+```bash
+GET /fhir/Patient/patient-001
+```
+
+**Respuesta con ETag:**
+```
+HTTP/1.1 200 OK
+ETag: W/"3"
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Patient",
+  "id": "patient-001",
+  "meta": {
+    "versionId": "3",
+    "lastUpdated": "2024-01-31T14:30:00Z"
+  },
+  "name": [
+    {
+      "family": "García",
+      "given": ["Juan"]
+    }
+  ]
+}
+```
+
+**2. Actualizar con validación:**
+```bash
+PUT /fhir/Patient/patient-001
+If-Match: W/"3"
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Patient",
+  "id": "patient-001",
+  "meta": {
+    "versionId": "3",
+    "lastUpdated": "2024-01-31T14:30:00Z"
+  },
+  "name": [
+    {
+      "family": "García",
+      "given": ["Juan Carlos"]
+    }
+  ]
+}
+```
+
+**3. Respuesta exitosa:**
+```
+HTTP/1.1 200 OK
+ETag: W/"4"
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "Patient",
+  "id": "patient-001",
+  "meta": {
+    "versionId": "4",
+    "lastUpdated": "2024-01-31T15:00:00Z"
+  },
+  "name": [
+    {
+      "family": "García",
+      "given": ["Juan Carlos"]
+    }
+  ]
+}
+```
+
+**4. Si hay conflicto (otro cliente actualizó primero):**
+```
+HTTP/1.1 412 Precondition Failed
+Content-Type: application/fhir+json
+
+{
+  "resourceType": "OperationOutcome",
+  "issue": [
+    {
+      "severity": "error",
+      "code": "conflict",
+      "details": {
+        "text": "Resource version mismatch"
+      }
+    }
+  ]
+}
+```
+
+### Acceso al Historial de Versiones
+
+FHIR permite acceder al historial completo de un recurso:
+
+```bash
+# Obtener todas las versiones
+GET /fhir/Patient/patient-001/_history
+
+# Obtener una versión específica
+GET /fhir/Patient/patient-001/_history/2
+
+# Obtener el historial de todos los pacientes
+GET /fhir/Patient/_history
+```
+
+### Ejemplo Completo en Python
+
+```python
+import requests
+import json
+
+# URL del servidor FHIR
+base_url = "https://fhir.example.com"
+
+# 1. Leer el recurso
+response = requests.get(f"{base_url}/Patient/patient-001")
+patient = response.json()
+etag = response.headers.get("ETag")
+
+print(f"Versión actual: {patient['meta']['versionId']}")
+print(f"ETag: {etag}")
+
+# 2. Modificar el recurso
+patient['name'][0]['given'] = ["Juan Carlos"]
+
+# 3. Actualizar con validación de versión
+headers = {
+    "Content-Type": "application/fhir+json",
+    "If-Match": etag
+}
+
+response = requests.put(
+    f"{base_url}/Patient/patient-001",
+    json=patient,
+    headers=headers
+)
+
+if response.status_code == 200:
+    updated_patient = response.json()
+    print(f"Actualización exitosa")
+    print(f"Nueva versión: {updated_patient['meta']['versionId']}")
+    print(f"Nuevo ETag: {response.headers.get('ETag')}")
+elif response.status_code == 412:
+    print("Conflicto: El recurso fue modificado por otro cliente")
+    print("Reintenta leyendo la versión más reciente")
+```
+
+---
+
 ## ✅ Lista de Verificación de Finalización
 
 Antes de pasar al siguiente módulo, asegúrate de que puedas:
@@ -1112,3 +1325,158 @@ Antes de pasar al siguiente módulo, asegúrate de que puedas:
 **¡Felicidades! Has completado el Módulo 2 de Fundamentos de FHIR.** 🎉
 
 Ahora estás listo para el **Módulo 3: Recursos y Modelado de Datos**, donde aprenderás sobre cardinality, Must Support, extensiones y terminologías.
+
+---
+
+## 🎯 Verifica tu Comprensión
+
+Responde las siguientes preguntas para evaluar tu dominio de los conceptos del módulo:
+
+<details>
+<summary><strong>Pregunta 1: ¿Cuál es la diferencia fundamental entre `id` e `identifier`?</strong></summary>
+
+**Respuesta:**
+
+- **`id`**: Identificador único asignado por el servidor FHIR. Es único dentro del servidor, usado en URLs (`/Patient/12345`), y puede cambiar si el recurso se migra a otro servidor. No tiene significado clínico.
+
+- **`identifier`**: Identificador externo asignado por sistemas externos (hospital, aseguradora, etc.). Puede haber múltiples identificadores, tiene significado clínico, persiste entre sistemas, e incluye `system` (namespace) y `value`.
+
+**Ejemplo:**
+```json
+{
+  "id": "patient-001",
+  "identifier": [
+    {
+      "system": "http://hospital.example.com/mrn",
+      "value": "MRN123456"
+    }
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary><strong>Pregunta 2: ¿Cuáles son los tres tipos de referencias entre recursos en FHIR?</strong></summary>
+
+**Respuesta:**
+
+1. **Referencia Simple**: Usa `reference` con la URL del recurso
+   ```json
+   {
+     "subject": {
+       "reference": "Patient/patient-001",
+       "display": "John Doe"
+     }
+   }
+   ```
+
+2. **Referencia Condicional**: Usa parámetros de búsqueda
+   ```json
+   {
+     "subject": {
+       "reference": "Patient?identifier=http://hospital.example.com/mrn|MRN123456"
+     }
+   }
+   ```
+
+3. **Referencia Lógica**: Usa `identifier` en lugar de `reference`
+   ```json
+   {
+     "subject": {
+       "identifier": {
+         "system": "http://hospital.example.com/mrn",
+         "value": "MRN123456"
+       }
+     }
+   }
+   ```
+
+</details>
+
+<details>
+<summary><strong>Pregunta 3: ¿Qué significa la cardinality `0..*` en un elemento FHIR?</strong></summary>
+
+**Respuesta:**
+
+La cardinality `0..*` significa que el elemento es **opcional** (mínimo 0) y puede aparecer **múltiples veces** (máximo ilimitado).
+
+**Ejemplos:**
+- `identifier: 0..*` → Un paciente puede tener cero o más identificadores
+- `name: 0..*` → Un paciente puede tener cero o más nombres
+- `participant: 0..*` → Un encuentro puede tener cero o más participantes
+
+**Otras cardinalidades comunes:**
+- `1..1` → Exactamente uno (obligatorio, único)
+- `0..1` → Cero o uno (opcional, único)
+- `1..*` → Uno o más (obligatorio, múltiple)
+
+</details>
+
+<details>
+<summary><strong>Pregunta 4: ¿Cuál es el propósito de `meta.versionId` y cómo se usa en control de concurrencia?</strong></summary>
+
+**Respuesta:**
+
+**Propósito de `meta.versionId`:**
+- Rastrear la versión actual del recurso
+- Incrementa con cada actualización
+- Permite auditoría y recuperación de versiones anteriores
+- Facilita el control de concurrencia
+
+**Control de concurrencia con ETags:**
+
+El servidor usa ETags (basados en `versionId`) para implementar **optimistic locking**:
+
+1. Cliente lee el recurso y obtiene `ETag: W/"3"`
+2. Cliente intenta actualizar con `If-Match: W/"3"`
+3. Si nadie más actualizó el recurso, la actualización es exitosa y `versionId` incrementa a `4`
+4. Si otro cliente actualizó primero, el servidor responde con `412 Precondition Failed`
+
+**Ejemplo:**
+```bash
+# Leer
+GET /fhir/Patient/patient-001
+# Respuesta: ETag: W/"3"
+
+# Actualizar con validación
+PUT /fhir/Patient/patient-001
+If-Match: W/"3"
+# Si exitoso: ETag: W/"4"
+# Si conflicto: 412 Precondition Failed
+```
+
+</details>
+
+<details>
+<summary><strong>Pregunta 5: ¿Cuál es la relación entre Recursos, Perfiles e Implementation Guides en la arquitectura de FHIR?</strong></summary>
+
+**Respuesta:**
+
+FHIR se organiza en tres niveles jerárquicos:
+
+1. **Recursos Base (Nivel 1)**: Definiciones genéricas y flexibles
+   - Ejemplo: `Patient` (recurso base de FHIR)
+   - Aplicable a múltiples contextos
+   - Flexible y extensible
+
+2. **Perfiles (Nivel 2)**: Restricciones de recursos base para contextos específicos
+   - Ejemplo: `USCorePatient` (restricción de `Patient` para EE.UU.)
+   - Define requisitos específicos (Must Support, cardinality, bindings)
+   - Más restrictivo que el recurso base
+
+3. **Implementation Guides (Nivel 3)**: Conjunto de perfiles relacionados
+   - Ejemplo: `US Core IG` (agrupa múltiples perfiles)
+   - Incluye ejemplos, casos de uso, documentación
+   - Proporciona mejores prácticas
+
+**Flujo:**
+```
+Recurso Base (Patient)
+    ↓ Restricción
+Perfil (USCorePatient)
+    ↓ Agrupación
+Implementation Guide (US Core IG)
+```
+
+</details>

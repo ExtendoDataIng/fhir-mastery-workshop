@@ -320,6 +320,115 @@ GET /fhir/Patient?gender:missing=true
 GET /fhir/Patient?gender:not=male
 ```
 
+### Búsquedas Encadenadas (Chained Searches)
+
+Las búsquedas encadenadas permiten consultar recursos basándose en propiedades de recursos relacionados. Hay dos tipos: encadenamiento hacia adelante (forward chaining) y hacia atrás (reverse chaining con `_has`).
+
+#### Encadenamiento Hacia Adelante (Forward Chaining)
+
+Sigue referencias hacia adelante. La sintaxis es: `recurso?parámetro.propiedad=valor`
+
+**Ejemplo 1: Buscar observaciones de pacientes con nombre específico**
+
+```bash
+# Observaciones de pacientes con nombre García
+GET /fhir/Observation?subject:Patient.name=García
+```
+
+**Ejemplo 2: Buscar encuentros de pacientes nacidos en una fecha específica**
+
+```bash
+# Encuentros de pacientes nacidos después de 1980
+GET /fhir/Encounter?subject:Patient.birthdate=gt1980-01-01
+```
+
+**Ejemplo 3: Buscar medicamentos prescritos por un profesional específico**
+
+```bash
+# Medicamentos prescritos por profesionales con apellido López
+GET /fhir/MedicationRequest?requester:Practitioner.name=López
+```
+
+**Python:**
+```python
+import requests
+
+base_url = "http://fhir-server.example.com/fhir"
+
+# Buscar observaciones de pacientes con nombre García
+params = {
+    "subject:Patient.name": "García"
+}
+
+response = requests.get(f"{base_url}/Observation", params=params)
+bundle = response.json()
+
+for entry in bundle.get('entry', []):
+    obs = entry['resource']
+    print(f"Observación: {obs['code']['coding'][0]['display']}")
+    print(f"  Paciente: {obs['subject']['reference']}")
+```
+
+#### Encadenamiento Hacia Atrás (Reverse Chaining con _has)
+
+Sigue referencias hacia atrás. La sintaxis es: `recurso?_has:recurso-referenciador:parámetro-referencia:parámetro=valor`
+
+**Ejemplo 1: Buscar pacientes que tienen observaciones con código específico**
+
+```bash
+# Pacientes que tienen observaciones de glucosa
+GET /fhir/Patient?_has:Observation:subject:code=2345-7
+```
+
+**Ejemplo 2: Buscar pacientes que tienen encuentros en estado completado**
+
+```bash
+# Pacientes con encuentros completados
+GET /fhir/Patient?_has:Encounter:subject:status=finished
+```
+
+**Ejemplo 3: Buscar profesionales que han prescrito medicamentos**
+
+```bash
+# Profesionales que han prescrito medicamentos para hipertensión
+GET /fhir/Practitioner?_has:MedicationRequest:requester:medication-code=C0020538
+```
+
+**Python:**
+```python
+import requests
+
+base_url = "http://fhir-server.example.com/fhir"
+
+# Buscar pacientes que tienen observaciones de glucosa
+params = {
+    "_has:Observation:subject:code": "2345-7"
+}
+
+response = requests.get(f"{base_url}/Patient", params=params)
+bundle = response.json()
+
+for entry in bundle.get('entry', []):
+    patient = entry['resource']
+    print(f"Paciente: {patient['name'][0]['family']}, {patient['name'][0]['given'][0]}")
+```
+
+#### Cuándo Usar Encadenamiento vs _include
+
+| Escenario | Usar | Razón |
+|-----------|------|-------|
+| Filtrar por propiedades de recursos relacionados | Encadenamiento | Reduce resultados a los que cumplen criterios |
+| Incluir recursos relacionados en respuesta | _include | Obtiene datos completos de recursos referenciados |
+| Buscar recursos que referencian a otros | _has | Encuentra recursos que apuntan al recurso buscado |
+| Obtener datos de múltiples niveles | Encadenamiento + _include | Combina filtrado e inclusión |
+
+**Ejemplo combinado:**
+
+```bash
+# Buscar pacientes con observaciones de glucosa e incluir esas observaciones
+GET /fhir/Patient?_has:Observation:subject:code=2345-7&_revinclude=Observation:subject
+```
+
 ---
 
 ## 🔗 _include y _revinclude
@@ -755,6 +864,106 @@ Antes de pasar al siguiente módulo, asegúrate de que puedas:
 - [FHIR Search Specification](https://www.hl7.org/fhir/search.html)
 - [FHIR RESTful API](https://www.hl7.org/fhir/http.html)
 - [HTTP Status Codes](https://httpwg.org/specs/rfc7231.html#status.codes)
+
+---
+
+## ✅ Verifica tu Comprensión
+
+Responde las siguientes preguntas para evaluar tu comprensión del módulo:
+
+<details>
+<summary><strong>Pregunta 1: Códigos de Estado HTTP</strong></summary>
+
+¿Cuál es el código de estado HTTP correcto para cada operación?
+
+a) CREATE: 200, READ: 201, UPDATE: 200, DELETE: 204
+b) CREATE: 201, READ: 200, UPDATE: 200, DELETE: 204
+c) CREATE: 201, READ: 200, UPDATE: 201, DELETE: 200
+d) CREATE: 200, READ: 200, UPDATE: 200, DELETE: 200
+
+**Respuesta correcta:** b) CREATE: 201, READ: 200, UPDATE: 200, DELETE: 204
+
+**Explicación:** 
+- CREATE (POST) devuelve 201 Created
+- READ (GET) devuelve 200 OK
+- UPDATE (PUT) devuelve 200 OK
+- DELETE devuelve 204 No Content (sin cuerpo de respuesta)
+
+</details>
+
+<details>
+<summary><strong>Pregunta 2: Búsquedas Encadenadas vs _include</strong></summary>
+
+¿Cuál es la diferencia principal entre usar encadenamiento (chained search) y _include?
+
+a) Encadenamiento filtra resultados, _include incluye recursos relacionados en la respuesta
+b) Encadenamiento incluye recursos, _include filtra resultados
+c) Son exactamente lo mismo, solo diferente sintaxis
+d) Encadenamiento solo funciona con Patient, _include con cualquier recurso
+
+**Respuesta correcta:** a) Encadenamiento filtra resultados, _include incluye recursos relacionados en la respuesta
+
+**Explicación:**
+- Encadenamiento: `Observation?subject:Patient.name=García` → Filtra observaciones de pacientes con nombre García
+- _include: `Patient?_include=Patient:general-practitioner` → Incluye los médicos referenciados en la respuesta
+
+</details>
+
+<details>
+<summary><strong>Pregunta 3: Modificadores de Búsqueda</strong></summary>
+
+¿Cuál es la diferencia entre `:exact` y `:contains`?
+
+a) `:exact` busca coincidencias parciales, `:contains` busca coincidencias exactas
+b) `:exact` busca coincidencias exactas, `:contains` busca si el valor contiene la cadena
+c) No hay diferencia, son sinónimos
+d) `:exact` solo funciona con números, `:contains` con texto
+
+**Respuesta correcta:** b) `:exact` busca coincidencias exactas, `:contains` busca si el valor contiene la cadena
+
+**Explicación:**
+- `name:exact=García` → Solo pacientes con nombre exactamente "García"
+- `name:contains=García` → Pacientes cuyo nombre contiene "García" (ej: "García López")
+
+</details>
+
+<details>
+<summary><strong>Pregunta 4: Paginación</strong></summary>
+
+¿Cómo implementarías correctamente la paginación para obtener todos los resultados de una búsqueda?
+
+a) Hacer una sola solicitud sin parámetros de paginación
+b) Usar `_count` para establecer el tamaño de página y verificar el enlace "next" en la respuesta
+c) Usar `_offset` sin `_count`
+d) Hacer múltiples solicitudes sin verificar si hay más páginas
+
+**Respuesta correcta:** b) Usar `_count` para establecer el tamaño de página y verificar el enlace "next" en la respuesta
+
+**Explicación:**
+- `_count=10` establece 10 resultados por página
+- La respuesta incluye un enlace "next" si hay más páginas
+- Debes iterar hasta que no haya enlace "next"
+
+</details>
+
+<details>
+<summary><strong>Pregunta 5: Reverse Chaining con _has</strong></summary>
+
+¿Cuál es la sintaxis correcta para buscar pacientes que tienen observaciones con código específico?
+
+a) `Patient?Observation:subject:code=2345-7`
+b) `Patient?_has:Observation:subject:code=2345-7`
+c) `Observation?Patient:code=2345-7`
+d) `Patient?_revinclude:Observation:code=2345-7`
+
+**Respuesta correcta:** b) `Patient?_has:Observation:subject:code=2345-7`
+
+**Explicación:**
+- `_has` permite búsquedas inversas (reverse chaining)
+- Sintaxis: `recurso?_has:recurso-referenciador:parámetro-referencia:parámetro=valor`
+- En este caso: busca Pacientes que tienen Observaciones donde el subject es el paciente y el code es 2345-7
+
+</details>
 
 ---
 
