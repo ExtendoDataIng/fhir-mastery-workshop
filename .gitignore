@@ -84,3 +84,6 @@ temp/
 # OS
 Thumbs.db
 .DS_Store
+
+# Sisyphus work directory (temporary execution files)
+.sisyphus/
